@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>新加坡房地产与 SRT ETF</title>
+<title>新加坡房地产投研</title>
 <meta name="description" content="分析新加坡房地产及 SRT ETF，追踪美债、新加坡利率、分派和物业对价格的影响。结合历史回报与五年情景，说明持有、加仓和减仓的条件。">
 <meta name="keywords" content="新加坡房地产,SRT ETF,新加坡REIT,美国国债,SORA,长期收益,现金分派,估值">
 <meta property="article:published_time" content="2026-11-27">
@@ -192,6 +192,8 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 html[lang="en"] .long-table td::before{content:attr(data-en)}
 }
 
+@media(min-width:681px) and (max-width:850px){.header-inner{gap:9px}.nav-links{gap:8px}.brand{font-size:.92rem}}
+@media(max-width:680px){.header-inner{grid-template-columns:minmax(0,1fr) auto}.brand-mark{display:none}.brand{min-width:0;white-space:normal;line-height:1.2;font-size:.95rem}.language button{white-space:nowrap}.nav-links{gap:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.site-header,.hero-actions,.simulator form,.skip{display:none}.section{padding-block:22px}.wrap{width:100%}.dark-section{background:#fff;color:#201a32}.etf-panel,.sim-results{break-inside:avoid;print-color-adjust:exact}}
 </style>
@@ -200,7 +202,7 @@ html[lang="en"] .long-table td::before{content:attr(data-en)}
 <a class="skip" href="#main"><span lang="zh-Hans">跳到正文</span><span lang="en">Skip to content</span></a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="https://chejinying.com/x/"><span class="brand-mark" aria-hidden="true">J</span>Jinying’s Notebook</a>
+    <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true">SG</span><span lang="zh-Hans">新加坡房地产投研</span><span lang="en">Singapore Property Research</span></a>
     <nav aria-label="章节" data-label-zh="章节" data-label-en="Sections"><ul class="nav-links">
       <li><a href="#market"><span lang="zh-Hans">物业市场</span><span lang="en">Markets</span></a></li>
       <li><a href="#fund"><span lang="zh-Hans">ETF 持仓</span><span lang="en">Holdings</span></a></li>
@@ -220,7 +222,7 @@ html[lang="en"] .long-table td::before{content:attr(data-en)}
     <section class="hero" aria-labelledby="title">
       <div class="hero-copy">
         <p class="meta"><span lang="zh-Hans">研究快照</span><span lang="en">Research snapshot</span><time datetime="2026-11-27">2026-11-27</time></p>
-        <h1 id="title"><span lang="zh-Hans">新加坡房地产<br><em>与 SRT ETF</em></span><span lang="en">Singapore property<br><em>and the SRT ETF</em></span></h1>
+        <h1 id="title"><span lang="zh-Hans">新加坡房地产投研<br><em>与 SRT ETF</em></span><span lang="en">Singapore property<br><em>research &amp; SRT ETF</em></span></h1>
         <p lang="zh-Hans">从住宅、写字楼和工业物业，看到上市 REIT 的租金、融资与分派。用可调的利率和分派假设，判断当前价格留了多少余地。</p>
         <p lang="en">Explore Singapore’s property markets, then follow the rents, debt costs and payouts behind its listed REITs. Adjust the rate and distribution assumptions to see what today’s ETF price implies.</p>
         <div class="hero-actions">
@@ -657,15 +659,15 @@ html[lang="en"] .long-table td::before{content:attr(data-en)}
     </div>
   </section>
 </main>
-<footer class="footer"><div class="wrap"><span lang="zh-Hans">Jinying’s Notebook · 2026 年 11 月 27 日 · 数据为固定快照</span><span lang="en">Jinying’s Notebook · 27 November 2026 · Fixed data snapshot</span></div></footer>
+<footer class="footer"><div class="wrap"><span lang="zh-Hans">新加坡房地产投研 · 2026 年 11 月 27 日 · 数据为固定快照</span><span lang="en">Singapore Property Research · 27 November 2026 · Fixed data snapshot</span></div></footer>
 
 <script>
 (() => {
   const language = document.querySelector('#language');
   const languageButtons = [...language.querySelectorAll('button')];
   const titles = {
-    'zh-Hans': '新加坡房地产与 SRT ETF',
-    en: 'Singapore Property and the SRT ETF'
+    'zh-Hans': '新加坡房地产投研',
+    en: 'Singapore Property Research'
   };
 
   const translatedLabels = document.querySelectorAll('[data-label-en]');

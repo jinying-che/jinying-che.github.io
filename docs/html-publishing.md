@@ -83,9 +83,11 @@ Use lowercase letters, digits, and hyphens for slugs. An existing slug updates
 the existing page; verify that overwrite is intended. Prefer one HTML file.
 Use stable English topic names without dates or year suffixes, for example
 `cloudflare-net-investment` rather than `cloudflare-net-investment-2026-11-18`.
-Keep dates in the report content or publication metadata, and keep the document
-title free of appended dates. `make build` validates every standalone page path
-for both deployment workflows. When migrating an already-published URL, add its
+Use a descriptive, topic-specific title for the document and the visible page
+header in each language. Avoid generic site or notebook names such as “Jinying’s
+Notebook” as page titles. Keep dates in the report content or publication metadata,
+and keep the document title free of appended dates. `make build` validates every
+standalone page path for both deployment workflows. When migrating an already-published URL, add its
 old slug to `REDIRECTS` in `scripts/build_x_index.py`; the build generates a
 compatibility redirect and lists only the new path in the notebook. These
 browser redirects preserve query parameters and fragments when JavaScript is
