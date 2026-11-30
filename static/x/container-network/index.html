@@ -163,6 +163,7 @@ function setLanguage(language){
  document.documentElement.lang=language==='en'?'en':'zh-CN';
  document.title=language==='en'?'Container Networking through Kubernetes | One-page guide':'从 Kubernetes 看容器网络 | 一页图解';
  for(const entry of textNodes)entry.node.nodeValue=language==='en'?entry.english:entry.original;
+ document.getElementById('copy-commands').textContent=language==='en'?'Copy commands':'复制命令';
  for(const entry of attributeNodes)entry.element.setAttribute('aria-label',language==='en'?entry.english:entry.original);
  for(const button of languageButtons)button.setAttribute('aria-pressed',String(button.dataset.language===language));
  Object.assign(scenarios,language==='en'?englishScenarios:chineseScenarios);
