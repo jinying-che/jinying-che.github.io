@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>新加坡房地产投研</title>
-<meta name="description" content="分析新加坡房地产及 SRT ETF，追踪美债、新加坡利率、分派和物业对价格的影响。结合历史回报与五年情景，说明持有、加仓和减仓的条件。">
+<meta name="description" content="从住宅与商业地产的供需、净租金、融资和估值，理解新加坡房地产及 SRT ETF 的价格传导。通过有日期的历史数据和情景分析，了解价格上涨或下跌的条件。">
 <meta name="keywords" content="新加坡房地产,SRT ETF,新加坡REIT,美国国债,SORA,长期收益,现金分派,估值">
 <meta property="article:published_time" content="2026-11-27">
+<meta property="article:modified_time" content="2026-12-09">
 <meta name="theme-color" content="#f7f6fb">
 <style>
 :root{color-scheme:light;--paper:#f7f6fb;--white:#fff;--ink:#201a32;--muted:#605970;--dim:#554a6b;--accent:#5540b6;--accent-dark:#423093;--wash:#eee9fc;--line:#ded9e9;--dark:#241b3d;--dark-line:#514566;--positive:#206751;--negative:#9d335a;--radius:17px;--frame:1192px}
@@ -204,7 +205,7 @@ html[lang="en"] .long-table td::before{content:attr(data-en)}
   <div class="wrap header-inner">
     <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true">SG</span><span lang="zh-Hans">新加坡房地产投研</span><span lang="en">Singapore Property Research</span></a>
     <nav aria-label="章节" data-label-zh="章节" data-label-en="Sections"><ul class="nav-links">
-      <li><a href="#market"><span lang="zh-Hans">物业市场</span><span lang="en">Markets</span></a></li>
+      <li><a href="#market-logic"><span lang="zh-Hans">价格逻辑</span><span lang="en">Price logic</span></a></li>
       <li><a href="#fund"><span lang="zh-Hans">ETF 持仓</span><span lang="en">Holdings</span></a></li>
       <li><a href="#macro"><span lang="zh-Hans">宏观因素</span><span lang="en">Macro</span></a></li>
       <li><a href="#long-term"><span lang="zh-Hans">长期收益</span><span lang="en">Returns</span></a></li>
@@ -223,8 +224,8 @@ html[lang="en"] .long-table td::before{content:attr(data-en)}
       <div class="hero-copy">
         <p class="meta"><span lang="zh-Hans">研究快照</span><span lang="en">Research snapshot</span><time datetime="2026-11-27">2026-11-27</time></p>
         <h1 id="title"><span lang="zh-Hans">新加坡房地产投研<br><em>与 SRT ETF</em></span><span lang="en">Singapore property<br><em>research &amp; SRT ETF</em></span></h1>
-        <p lang="zh-Hans">从住宅、写字楼和工业物业，看到上市 REIT 的租金、融资与分派。用可调的利率和分派假设，判断当前价格留了多少余地。</p>
-        <p lang="en">Explore Singapore’s property markets, then follow the rents, debt costs and payouts behind its listed REITs. Adjust the rate and distribution assumptions to see what today’s ETF price implies.</p>
+        <p lang="zh-Hans">从住宅和商业物业的供需，到租金、融资与 REIT 分派，理解房地产和 SRT ETF 的价格如何形成，以及价格上涨或下跌需要哪些条件。</p>
+        <p lang="en">Follow supply and demand for homes and commercial property through to rents, financing and REIT distributions. Explore how property and SRT prices form, and what could make them rise or fall.</p>
         <div class="hero-actions">
           <a class="action primary" href="#calculator"><span lang="zh-Hans">试算 SRT 估值</span><span lang="en">Calculate SRT value</span></a>
           <a class="action" href="#market"><span lang="zh-Hans">浏览物业市场</span><span lang="en">Explore property markets</span></a>
@@ -236,6 +237,11 @@ html[lang="en"] .long-table td::before{content:attr(data-en)}
       </figure>
     </section>
 
+    <div class="thesis" style="margin-bottom:14px">
+      <strong><span lang="zh-Hans">数据时点</span><span lang="en">Data as of</span></strong>
+      <p lang="zh-Hans">下方 SRT 报价为 <strong>2026 年 11 月 27 日 S$0.667</strong>，国债数据为 11 月 26 日。本次更新未能核实最新报价和利率，数字用于理解定价，不是实时行情。可查看 <a href="https://finance.yahoo.com/quote/SRT.SI/">SRT 最新报价</a> 和 <a href="https://eservices.mas.gov.sg/Statistics/fdanet/SgsBenchmarkIssuePrices.aspx">MAS 国债收益率</a>，再输入下方计算器。</p>
+      <p lang="en">The SRT quote below is <strong>S$0.667 on 27 November 2026</strong>; the Singapore bond figure is from 26 November. The latest quote and rates could not be verified for this update. These figures explain the valuation and are not live prices. Check the <a href="https://finance.yahoo.com/quote/SRT.SI/">latest SRT quote</a> and <a href="https://eservices.mas.gov.sg/Statistics/fdanet/SgsBenchmarkIssuePrices.aspx">MAS bond yields</a> before entering them into the calculator.</p>
+    </div>
     <dl class="metrics">
       <div class="metric"><dt><span lang="zh-Hans">SRT 报价</span><span lang="en">SRT quote</span></dt><dd><strong class="number">S$0.667</strong><a href="https://stockanalysis.com/quote/sgx/SRT/"><span lang="zh-Hans">11 月 27 日 15:29 新加坡时间</span><span lang="en">27 Nov, 3:29 p.m. SGT</span></a></dd></div>
       <div class="metric"><dt><span lang="zh-Hans">历史现金分派率</span><span lang="en">Trailing cash yield</span></dt><dd><strong class="number">6.45%</strong><a href="#valuation"><span lang="zh-Hans">S$0.043 ÷ 参考价 S$0.667</span><span lang="en">S$0.043 ÷ S$0.667 reference price</span></a></dd></div>
@@ -243,11 +249,89 @@ html[lang="en"] .long-table td::before{content:attr(data-en)}
       <div class="metric"><dt><span lang="zh-Hans">S-REIT 板块远期市净率</span><span lang="en">S-REIT sector forward P/B</span></dt><dd><strong class="number">0.84×</strong><a href="https://fsm.global/sg/article/rcms409221/s-reits-3q26-earnings-review-positive-reversions-uneven-distributions"><span lang="zh-Hans">FSM Global · 11 月 23 日</span><span lang="en">FSM Global · 23 Nov</span></a></dd></div>
     </dl>
     <div class="thesis">
-      <strong><span lang="zh-Hans">当前判断</span><span lang="en">Investment view</span></strong>
-      <p lang="zh-Hans">约 S$0.667、仓位适中且长期分派稳定时以持有为主。在年分派 S$0.042、国债 2.15% 的假设下，约 S$0.627 或以下可考虑分批加仓。</p>
-      <p lang="en">At about S$0.667, hold a moderate position if long-term payouts remain stable. With a S$0.042 annual payout and 2.15% bond yield, consider adding gradually around S$0.627 or below.</p>
+      <strong><span lang="zh-Hans">历史示例</span><span lang="en">Historical example</span></strong>
+      <p lang="zh-Hans">以下估值及操作示例以 2026 年 11 月的价格、利率和分派为基准。本次更新未核实最新行情，交易前应代入最新价格与分派预期重新计算。</p>
+      <p lang="en">The valuation and decision examples use November 2026 prices, rates and distributions. The latest quote was not verified for this update. Recalculate with current prices and payout expectations before trading.</p>
     </div>
   </div>
+
+  <section class="section" id="market-logic" aria-labelledby="market-logic-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span lang="zh-Hans">从物业到基金 · 价格形成</span><span lang="en">FROM PROPERTY TO FUND · PRICE FORMATION</span></p>
+        <h2 id="market-logic-title"><span lang="zh-Hans">一栋楼怎样影响 SRT 的价格？</span><span lang="en">How does a building affect SRT’s price?</span></h2>
+        <p lang="zh-Hans">先看物业能产生多少净租金，再看融资之后每单位能分到多少现金，最后看投资人愿意为这些现金支付什么价格。</p>
+        <p lang="en">Start with a property’s net rental income, follow the cash left for each unit after financing, then consider what investors will pay for that cash.</p>
+      </div>
+      <div class="evidence-note" style="margin-bottom:14px">
+        <h3><span lang="zh-Hans">住宅市场先看购买力与供应</span><span lang="en">Housing starts with purchasing power and supply</span></h3>
+        <p lang="zh-Hans">买方能支付多少，取决于收入、就业、按揭利率、贷款限制和预期；卖方竞争多少，取决于待售房源、新房完工及政府土地供应。新加坡的组屋与私人住宅面临不同的购买资格和政策。需求增长快于供应时，价格和租金可能上升；贷款负担变重、就业转弱或新房集中完工时，上涨可能放缓或转跌。住宅租金除以房价得到的毛租金回报，还没有扣除空置、维护、税费和融资成本。 <a href="https://www.ura.gov.sg/news/media/pr26-73/">URA 住宅与供应数据</a> · <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply">HDB 2026 年三季度数据</a></p>
+        <p lang="en">What buyers can pay depends on income, employment, mortgage rates, lending rules and expectations. Competition among sellers depends on listings, completions and government land supply. Singapore’s public and private homes face different eligibility rules and policies. Prices and rents may rise when demand grows faster than supply; heavier borrowing costs, weaker employment or concentrated completions can slow or reverse growth. Gross rental yield is rent divided by price before vacancy, maintenance, taxes and financing. <a href="https://www.ura.gov.sg/news/media/pr26-73/">URA housing and supply data</a> · <a href="https://www.hdb.gov.sg/hdb-pulse/news/2026/3rd-quarter-2026-public-housing-data-and-upcoming-flat-supply">HDB Q3 2026 data</a></p>
+      </div>
+      <div class="market-grid">
+        <article class="light-panel">
+          <h3><span lang="zh-Hans">物业供需决定租金与空置</span><span lang="en">Supply and demand shape rents and vacancy</span></h3>
+          <p lang="zh-Hans">经济活动、就业、人口、租户扩张及新楼供应影响出租率和续租租金。住宅还受贷款负担、购房政策及新房供应影响。SRT 的主要敞口是工业、零售、办公和数据中心，所以要优先看这些租户和物业，而非只看组屋或公寓价格。 <a href="https://www.ura.gov.sg/news/media/pr26-73/">URA 2026 年三季度统计</a> · <a href="https://fsm.global/sg/fsm/admin/etf/factsheet/factsheet_SGX_SRT.pdf">SRT 基金资料</a></p>
+          <p lang="en">Economic activity, jobs, population, tenants’ expansion and new construction affect occupancy and renewal rents. Housing also depends on mortgage affordability, purchase policy and new-home supply. SRT primarily owns industrial, retail, office and data-centre REITs, making their tenants and properties especially relevant. <a href="https://www.ura.gov.sg/news/media/pr26-73/">URA Q3 2026 statistics</a> · <a href="https://fsm.global/sg/fsm/admin/etf/factsheet/factsheet_SGX_SRT.pdf">SRT fund factsheet</a></p>
+        </article>
+        <article class="light-panel">
+          <h3><span lang="zh-Hans">净租金与资本化率决定物业估值</span><span lang="en">Net income and cap rates shape property value</span></h3>
+          <p lang="zh-Hans">物业收入扣除物业运营费用，得到净物业收入（NPI）。简化估值可用 <strong>物业价值 ≈ NPI ÷ 资本化率</strong>。资本化率体现物业收入相对价格的回报要求，会受利率、资产风险和增长预期影响；它与 ETF 分派率使用的现金流和分母不同。</p>
+          <p lang="en">Property revenue less operating expenses gives net property income (NPI). A simplified estimate is <strong>property value ≈ NPI ÷ capitalisation rate</strong>. The cap rate reflects the required property-income return and can move with rates, asset risk and growth expectations. Its cash flow and denominator differ from an ETF’s distribution yield.</p>
+        </article>
+        <article class="light-panel">
+          <h3><span lang="zh-Hans">债务和单位数决定每单位分派</span><span lang="en">Debt and unit count affect distributions</span></h3>
+          <p lang="zh-Hans">REIT 还要承担利息、管理费、税费及资本开支，并决定如何融资与分派。浮息债和到期债受新利率影响，固定利率与对冲会延迟影响。新发行单位可能摊薄每单位分派，物业涨租和基金每单位现金分派因此可能不同步。 <a href="https://links.sgx.com/FileOpen/20261027_2QFY26_Results_Slides.ashx?App=Announcement&amp;FileID=909408">Mapletree Industrial 2026 年三季度业绩</a></p>
+          <p lang="en">A REIT also faces interest, management fees, taxes and capital spending, and decides how to finance and distribute cash. Floating debt and maturities respond to new rates, while fixed rates and hedges delay the effect. Newly issued units can dilute distributions per unit, so rising rents and fund payouts can move differently. <a href="https://links.sgx.com/FileOpen/20261027_2QFY26_Results_Slides.ashx?App=Announcement&amp;FileID=909408">Mapletree Industrial Q3 2026 results</a></p>
+        </article>
+        <article class="light-panel">
+          <h3><span lang="zh-Hans">市场给未来现金流定价</span><span lang="en">Markets price expected future cash flows</span></h3>
+          <p lang="zh-Hans">投资者同时比较国债利率、分派增长和风险，形成要求的收益率。简化模型为 <strong>REIT 或 ETF 价格 ≈ 预计年度分派 ÷ 要求分派率</strong>。SRT 市价还受其持仓价格、ETF 净值、交易买卖盘及折溢价影响。两种估值公式是理解敏感度的工具，实际交易价格还取决于未来增长和风险。</p>
+          <p lang="en">Investors compare bond yields, payout growth and risk when setting a required return. A simple model is <strong>REIT or ETF price ≈ expected annual distribution ÷ required distribution yield</strong>. SRT’s market price also depends on its holdings, ETF NAV, order book and premium or discount. Both equations illustrate sensitivity; actual prices reflect future growth and risk.</p>
+        </article>
+      </div>
+      <div class="evidence-note">
+        <h3><span lang="zh-Hans">一个杠杆例子</span><span lang="en">A leverage example</span></h3>
+        <p lang="zh-Hans">假设一栋楼每年 NPI 为 S$500 万，以 5.0% 资本化率估值 S$1 亿，债务 S$4,000 万，权益 S$6,000 万。NPI 不变而资本化率升到 5.5%，物业估值约降到 S$9,091 万。债务本金不变时，权益约降到 S$5,091 万，跌幅约 <strong>15.2%</strong>。这是静态示例，实际资产会受租金、利息、税费和交易影响。</p>
+        <p lang="en">Assume S$5 million annual NPI, a 5.0% cap rate and a S$100 million property value, with S$40 million of debt and S$60 million of equity. If NPI stays constant and the cap rate rises to 5.5%, property value falls to about S$90.91 million. With debt unchanged, equity becomes about S$50.91 million, a decline of <strong>15.2%</strong>. This static example excludes changes in rents, interest, taxes and transactions.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="price-outlook" aria-labelledby="price-outlook-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span lang="zh-Hans">价格解释与未来路径 · 假设示例</span><span lang="en">PRICE AND FUTURE PATHS · ILLUSTRATIVE CASES</span></p>
+        <h2 id="price-outlook-title"><span lang="zh-Hans">价格为什么涨，也为什么跌？</span><span lang="en">What can send the price up or down?</span></h2>
+        <p lang="zh-Hans">以已核实的 2026 年 11 月 27 日 S$0.667 为共同起点，分别改变未来分派和投资者要求的收益率。三条路径都是假设，实际报价需要另行核对。</p>
+        <p lang="en">Start each case at the verified 27 November 2026 price of S$0.667, then vary future payouts and the yield investors require. These are hypothetical paths; check the current quote separately.</p>
+      </div>
+      <div class="evidence-note">
+        <h3><span lang="zh-Hans">怎样理解 S$0.667？</span><span lang="en">How should we interpret S$0.667?</span></h3>
+        <p lang="zh-Hans">在 2026 年 11 月 27 日的 S$0.667 报价下，前两次分派合计 S$0.043，历史现金分派率约 <strong>6.45%</strong>。若假设未来一年分派为 S$0.042，则预计分派率约 <strong>6.30%</strong>，比 11 月 26 日新加坡十年期国债的 2.15% 高约 <strong>4.15 个百分点</strong>。未来分派和市场要求的收益率都会变化，S$0.042 是模型假设。最近一次 S$0.021 分派中约 21% 列为资本成分，需结合底层经常性现金流判断可持续性。 <a href="https://stockanalysis.com/quote/sgx/SRT/dividend/">分派记录</a> · <a href="https://links.sgx.com/FileOpen/Announcement%20Dividend%20Distribution%202H2026%20260710.ashx?App=Announcement&amp;FileID=896002">CSOP 分派公告</a> · <a href="https://eservices.mas.gov.sg/Statistics/fdanet/SgsBenchmarkIssuePrices.aspx">MAS 国债</a></p>
+        <p lang="en">At the 27 November 2026 quote of S$0.667, the last two distributions totalled S$0.043, a trailing cash yield of about <strong>6.45%</strong>. Assuming a S$0.042 distribution over the following year gives an expected yield near <strong>6.30%</strong>, approximately <strong>4.15 percentage points</strong> above Singapore’s 2.15% ten-year government yield on 26 November. Future payouts and required yields can change; S$0.042 is a model assumption. About 21% of the last S$0.021 distribution was classified as capital, so assess sustainability alongside the recurring cash flow of the underlying REITs. <a href="https://stockanalysis.com/quote/sgx/SRT/dividend/">Distribution history</a> · <a href="https://links.sgx.com/FileOpen/Announcement%20Dividend%20Distribution%202H2026%20260710.ashx?App=Announcement&amp;FileID=896002">CSOP announcement</a> · <a href="https://eservices.mas.gov.sg/Statistics/fdanet/SgsBenchmarkIssuePrices.aspx">MAS bonds</a></p>
+      </div>
+      <div class="decision-list">
+        <article class="decision" style="--tone:#23604e">
+          <h3><span lang="zh-Hans">上涨路径 · 租金更强，融资与估值压力减轻</span><span lang="en">Upside · Stronger rents, easier funding and valuations</span></h3>
+          <p lang="zh-Hans">需求和出租率维持 → 续租租金增加 → 再融资成本下降或稳定 → 每单位可分派现金增长。若长期利率及风险溢价同步下降，市场愿意接受较低分派率，价格可能进一步上升。示例：预计年分派升至 S$0.045、要求分派率降至 5.65%，模型价格约 <strong>S$0.796</strong>，比 S$0.667 高约 19.4%，未计持有期分派。</p>
+          <p lang="en">Demand and occupancy hold → renewal rents rise → refinancing costs fall or stabilise → distributable cash per unit grows. If long rates and risk premiums also fall, investors may accept a lower yield and the price may rise further. Example: a S$0.045 annual payout and 5.65% required yield imply about <strong>S$0.796</strong>, roughly 19.4% above S$0.667 before distributions received while holding.</p>
+        </article>
+        <article class="decision" style="--tone:#5540b6">
+          <h3><span lang="zh-Hans">横盘路径 · 分派稳定，主要赚取现金</span><span lang="en">Sideways · Stable payouts provide most of the return</span></h3>
+          <p lang="zh-Hans">租金增长抵消成本压力，年分派维持 S$0.042，要求分派率维持 6.15% → 模型价格约 <strong>S$0.683</strong>。假设一年内实际收到 S$0.042 并在期末按模型价格卖出，简单含息回报约 8.7%，不计税和交易费。</p>
+          <p lang="en">Rental growth offsets costs, annual payout stays at S$0.042 and required yield stays at 6.15% → the model price is about <strong>S$0.683</strong>. Receiving S$0.042 and selling at that model price after one year gives a simple total return of about 8.7%, before taxes and trading costs.</p>
+        </article>
+        <article class="decision" style="--tone:#963354">
+          <h3><span lang="zh-Hans">下跌路径 · 租户转弱，融资和风险溢价上升</span><span lang="en">Downside · Weaker tenants, higher funding costs and risk premiums</span></h3>
+          <p lang="zh-Hans">空置率上升或续租转弱 → 净租金下降 → 借款续期成本上升、资产估值下降或需要增发 → 每单位分派受压。若投资者同时要求更高收益率，价格会受到两重压力。示例：年分派降至 S$0.038、要求分派率升至 7.20%，模型价格约 <strong>S$0.528</strong>，比 S$0.667 低约 20.9%。若一年收到 S$0.038，简单含息回报约 −15.2%。</p>
+          <p lang="en">Vacancy rises or renewals weaken → net rent falls → debt refinancing becomes costlier, asset values fall or new units are issued → payout per unit comes under pressure. A higher required yield would add a second valuation pressure. Example: a S$0.038 payout and 7.20% required yield imply about <strong>S$0.528</strong>, around 20.9% below S$0.667. Including S$0.038 of cash received over one year gives a simple return of about −15.2%.</p>
+        </article>
+      </div>
+      <p class="assumptions" lang="zh-Hans"><strong>如何用这些路径。</strong> 先核对最新股价、新加坡十年期国债收益率和下一次分派公告，再观察主要 REIT 的出租率、续租租金、利息覆盖和债务到期。美债和新加坡利率会影响估值，但下调利率如果伴随经济衰退和租金下滑，SRT 仍可能下跌。 <a href="https://www.mas.gov.sg/monetary-policy/Singapores-Monetary-Policy-Framework/faqs/section-2">MAS 货币政策框架</a> · <a href="https://fsm.global/sg/article/rcms409221/s-reits-3q26-earnings-review-positive-reversions-uneven-distributions">FSM 2026 年三季度行业回顾</a></p>
+      <p class="assumptions" lang="en"><strong>Using these paths.</strong> Check the latest quote, Singapore’s 10-year bond yield and the next distribution announcement, then monitor major holdings’ occupancy, renewal rents, interest coverage and debt maturities. US and Singapore rates influence valuations, but SRT can still fall when rate cuts coincide with recession and declining rents. <a href="https://www.mas.gov.sg/monetary-policy/Singapores-Monetary-Policy-Framework/faqs/section-2">MAS monetary policy framework</a> · <a href="https://fsm.global/sg/article/rcms409221/s-reits-3q26-earnings-review-positive-reversions-uneven-distributions">FSM Q3 2026 sector review</a></p>
+    </div>
+  </section>
 
   <section class="section" id="market" aria-labelledby="market-title">
     <div class="wrap">
@@ -602,8 +686,8 @@ html[lang="en"] .long-table td::before{content:attr(data-en)}
       <div class="section-head">
         <p class="eyebrow"><span lang="zh-Hans">依次检查资金用途、分派和价格</span><span lang="en">CHECK HORIZON, PAYOUTS AND PRICE IN ORDER</span></p>
         <h2 id="decision-title"><span lang="zh-Hans">什么情况下持有、加仓或卖出？</span><span lang="en">When to hold, add or sell</span></h2>
-        <p lang="zh-Hans">以下是用页面数据制定的示例纪律，假设以新元投资、可持有 3–5 年。数字是研究假设，会随着下一次分派、持仓和利率变化而调整。</p>
-        <p lang="en">This example discipline uses the data on this page and assumes an SGD investor with a three-to-five-year horizon. The thresholds are research assumptions to update as payouts, holdings and rates change.</p>
+        <p lang="zh-Hans">以下是依据 2026 年 11 月数据制定的示例纪律，假设以新元投资、可持有 3–5 年。价格、利率和分派预期需要用最新数据重新计算，数字不代表本次更新的实时判断。</p>
+        <p lang="en">This example discipline uses November 2026 data and assumes an SGD investor with a three-to-five-year horizon. Recalculate prices, rates and payout expectations using current data; the thresholds are not a live recommendation.</p>
       </div>
       <div class="decision-list">
         <article class="decision" style="--tone:#963354">
@@ -613,8 +697,8 @@ html[lang="en"] .long-table td::before{content:attr(data-en)}
         </article>
         <article class="decision" style="--tone:#5540b6">
           <h3><span lang="zh-Hans">可以长期持有 · 基本面稳定，先持有</span><span lang="en">Can hold long term · Hold while fundamentals remain stable</span></h3>
-          <p lang="zh-Hans">仓位符合目标、能承受波动，预计未来一年每单位分派约 <strong>S$0.042</strong>，且主要持仓的出租、利息覆盖和债务续借整体稳定时，在 S$0.667 附近持有。对应预期分派率约 <strong>6.30%</strong>，比 2.15% 的新加坡 10 年期国债高约 <strong>4.15 个百分点</strong>。这是未来分派假设，最近 12 个月实际分派率为 6.45%。</p>
-          <p lang="en">If the position fits your plan, you can tolerate volatility, the next year’s payout is expected around <strong>S$0.042</strong> per unit and major holdings’ occupancy, interest coverage and refinancing remain broadly stable, hold near S$0.667. The assumed yield is <strong>6.30%</strong>, about <strong>4.15 percentage points</strong> above the 2.15% Singapore 10-year bond. This is a forward payout assumption; the trailing cash yield was 6.45%.</p>
+          <p lang="zh-Hans">仓位符合目标、能承受波动，预计未来一年每单位分派约 <strong>S$0.042</strong>，且主要持仓的出租、利息覆盖和债务续借整体稳定时，在 S$0.667 附近持有。对应预期分派率约 <strong>6.30%</strong>，比 2.15% 的新加坡 10 年期国债高约 <strong>4.15 个百分点</strong>。这是当时的未来分派假设，按 2026 年 11 月快照计算的过去 12 个月现金分派率为 6.45%。</p>
+          <p lang="en">If the position fits your plan, you can tolerate volatility, the next year’s payout is expected around <strong>S$0.042</strong> per unit and major holdings’ occupancy, interest coverage and refinancing remain broadly stable, hold near S$0.667. The assumed yield is <strong>6.30%</strong>, about <strong>4.15 percentage points</strong> above the 2.15% Singapore 10-year bond. This was a forward payout assumption; the trailing cash yield at the November 2026 snapshot was 6.45%.</p>
         </article>
         <article class="decision" style="--tone:#23604e">
           <h3><span lang="zh-Hans">分派能维持、价格更便宜 · 分批加仓</span><span lang="en">Payouts hold up and the price is lower · Add gradually</span></h3>
