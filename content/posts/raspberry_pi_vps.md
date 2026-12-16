@@ -3,7 +3,6 @@ title: "Set Up a VPS on a Raspberry Pi: Static IP, nginx and HTTPS"
 date: "2026-12-16T23:52:23+08:00"
 tags: ["network", "nginx", "raspberry-pi"]
 description: "Serve chejinying.com on ports 80 and 443 from a Raspberry Pi at home, using a broadband static IP, a DNS A record, router port forwarding, nginx and Let's Encrypt."
-draft: true
 ---
 
 ## Goal
