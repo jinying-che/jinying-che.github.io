@@ -96,6 +96,34 @@ HOST: example.com                    Loss%   Snt   Last   Avg  Best  Wrst StDev
 - `|??` : No response (timeout or packet loss)
 - `|!!` : Error in response
 
+### Why Your Own Public IP Never Appears
+
+A trace from a home network never shows your public IP, even with a static one:
+
+```
+HOST: raspberrypi                     Loss%   Snt   Last   Avg  Best  Wrst StDev
+  1.|-- RT-BE86U-2E58                    0.0%    10    4.2   3.4   1.2   4.3   1.2
+  2.|-- 100.71.0.2                      50.0%    10    3.1   7.6   3.1  11.7   3.3
+  3.|-- 103-6-148-172.myrepublic.com.sg  0.0%    10  103.4  15.3   3.3 103.4  31.0
+  4.|-- 72.14.196.14                     0.0%    10   22.2   8.9   4.9  22.2   4.8
+```
+
+Each hop replies from the interface **facing you**:
+
+```
+Pi 192.168.50.54 ──LAN── [router] ──WAN 203.0.113.10── [ISP 100.71.0.2] ── ... ── 8.8.8.8
+                     ▲                    ▲
+            hop 1 replies from      never shown: it faces
+            the LAN side            away from you
+```
+
+- Hop 1 is the router's LAN address, so its WAN address (the public IP) never appears.
+- The host only has a private address. The router rewrites the source address on the way out (SNAT), so nothing on the host holds the public IP.
+- Hop 2 is the ISP router's own interface, not your address. Here it is in `100.64.0.0/10`, the CGNAT range, which ISPs also use for internal links.
+- The 50% loss at hop 2 is ICMP rate limiting on that router, not real loss: every later hop shows 0%.
+
+To see the public IP, ask something outside instead: `curl ifconfig.me` or `dig +short myip.opendns.com @resolver1.opendns.com`.
+
 ## Testing Network Connectivity
 
 ### For IP Addresses
