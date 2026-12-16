@@ -1,6 +1,6 @@
 ---
 name: overview
-description: Generate a researched Hugo tech overview post for this repository, using Draw.io for architecture or flow diagrams and including demos only with user approval. Use when the user asks for an overview, introduction, deep dive, study guide, or explainer post about a technology topic such as a protocol, open source project, infrastructure domain, troubleshooting method, hardware component, or system component.
+description: Generate a researched Hugo tech overview post for this repository, using the svg-diagram skill for architecture or flow diagrams and including demos only with user approval. Use when the user asks for an overview, introduction, deep dive, study guide, or explainer post about a technology topic such as a protocol, open source project, infrastructure domain, troubleshooting method, hardware component, or system component.
 ---
 
 # Overview
@@ -29,7 +29,7 @@ Sections:
 
 - Background and Motivation: why it exists, prior limitations, design goals.
 - What It Is and How It Works: definition, mental model, core mechanisms.
-- Protocol Details: handshake, packet/frame format, state transitions, headers, key mechanisms. Use Draw.io diagrams when a visual materially improves the explanation.
+- Protocol Details: handshake, packet/frame format, state transitions, headers, key mechanisms. Add a diagram when a visual materially improves the explanation.
 - Usage and Trade-offs: when to use it, when not to use it, alternatives. Use comparison tables.
 - Optional Hands-on Demo: include only after explicit user opt-in; prefer a minimal runnable example in Go or with shell tools such as `curl`, `tcpdump`, `nc`, or protocol-specific CLIs.
 - References: RFCs, specs, official docs, authoritative posts.
@@ -42,7 +42,7 @@ Sections:
 
 - Background and Motivation: problem solved, what existed before, why it was insufficient.
 - What It Is: high-level definition, positioning, value proposition.
-- Architecture: Draw.io architecture diagram, components, data flow.
+- Architecture: architecture diagram, components, data flow.
 - Core Concepts: concepts users must understand.
 - Key Features and Internals: mechanisms, design choices, trade-offs.
 - Optional Getting Started or Demo: include only after explicit user opt-in; use a minimal setup or commands, preferably Docker Compose or shell.
@@ -70,7 +70,7 @@ Sections:
 
 - Background and Motivation: why it matters and where it fits.
 - What It Is: definition and system role.
-- Architecture and Internals: internal structure, sub-components, Draw.io diagrams.
+- Architecture and Internals: internal structure, sub-components, diagrams.
 - How It Works: step-by-step operation with concrete examples and numbers.
 - Key Metrics and Observability: what to monitor and which tools to use.
 - References: datasheets, official docs, classic references.
@@ -90,16 +90,13 @@ Sections:
 
 ## Diagram Workflow
 
-- Verify that `drawio-skill` appears in the session's available skills before planning diagram work.
-- If it is missing, tell the user: "This overview workflow uses Agents365 `drawio-skill`, but it is not installed in this session. Please install it before I generate the diagrams." Link to [Agents365-ai/drawio-skill](https://github.com/Agents365-ai/drawio-skill), and offer to use `skill-installer` if available. Do not install it without the user's explicit request.
-- Ask whether to wait for installation or continue with diagrams omitted. Do not substitute ASCII art while the skill is unavailable.
-- Invoke `drawio-skill` from [Agents365-ai/drawio-skill](https://github.com/Agents365-ai/drawio-skill) for every planned architecture, component, sequence, decision, or data-flow diagram. Do not use ASCII-art diagrams as a substitute.
-- Follow the Draw.io skill's complete workflow, including preset and CLI detection, the relevant diagram-type guidance, structural validation, a PNG preview without embedded XML, visual self-check, and final editable export.
-- Read the Draw.io skill's XML-authoring reference before hand-writing XML. Prefer its bundled generators or auto-layout tools when they fit the diagram.
-- Save the editable source as `static/images/<post-slug>-<diagram>.drawio`.
-- Export the final Hugo asset as an editable SVG with embedded diagram XML at `static/images/<post-slug>-<diagram>.drawio.svg`, then embed it with `![alt text](/images/<post-slug>-<diagram>.drawio.svg)`.
-- Check the rendered preview for clipped labels, overlaps, edge crossings, stacked edges, and off-canvas elements. Fix issues before embedding the diagram.
-- If Draw.io export is unavailable, follow the Draw.io skill's fallback chain and report the limitation. Do not silently fall back to ASCII art.
+- Draw every diagram with the `svg-diagram` skill. Read its `SKILL.md` first (`.agents/skills/svg-diagram/`, mirrored in `.claude/skills/` and `.gemini/skills/`) and follow its full workflow, including looking at every rendered PNG.
+- **What becomes a diagram**: architecture, data flow, request paths, sequences, hierarchies, state machines and timelines. Code, shell commands, YAML, config and pseudo-code stay as fenced code blocks. Step-by-step algorithm traces stay as ASCII.
+- **Plan it in the outline**: for each diagram, give the takeaway sentence, the layout pattern (layered architecture, request lanes or phase columns) and the image path.
+- **Facts**: draw what the system really does (e.g. components talk to kube-apiserver, not to etcd). Don't copy a simplification that is wrong.
+- **Files**: the generator is `diagrams/<post-key>/<name>/diagram.py`, where `<post-key>` is the post filename without `.md`. Render with `scripts/diagram/render.sh diagrams/<post-key>/<name> --publish` and embed with `![<takeaway as alt text>](/images/<post-key>_<name>.png)`.
+- **Missing tools**: if `render.sh` reports a missing renderer or font, follow the skill's Setup section or tell the user. Never fall back silently to ASCII art or another diagram tool.
+- Only write diagrams into a Lark whiteboard if the user asks for it.
 
 ## Demo and Quickstart Gate
 
@@ -117,7 +114,7 @@ Before writing the file, send the user an outline containing:
 - Proposed file path under `content/posts/`.
 - Proposed title, tags, and description.
 - Section outline with one or two bullets per section.
-- Planned Draw.io diagrams and output paths, tables, and commands.
+- Planned diagrams (takeaway, pattern, image path), tables, and commands.
 - Demo decision: explicitly state whether a quickstart or code/config demo is included or omitted based on the user's choice.
 - Key sources or source types to use.
 
@@ -128,7 +125,7 @@ Ask: "Does this outline look good? I can proceed or revise it." Wait for approva
 - Use Hugo frontmatter with `title`, `date`, `tags`, `description`, and `draft: true`.
 - Get the exact date with `date +%Y-%m-%dT%H:%M:%S%z` immediately before writing.
 - Place the file under an existing relevant `content/posts/` subdirectory when possible; create a new subdirectory only when clearly warranted.
-- Use `drawio-skill` and editable Draw.io SVG assets for architecture and flows.
+- Use the `svg-diagram` skill for architecture and flows (see Diagram Workflow).
 - Use tables for comparisons, component lists, and trade-offs.
 - Prefer concrete examples, numbers, commands, packet fields, or data flow over vague descriptions.
 - Specify language identifiers on code blocks, such as `shell`, `go`, `yaml`, or `text`.
@@ -145,5 +142,5 @@ After writing, tell the user:
 - The detected category.
 - A short summary of the main coverage.
 - Whether the user-approved demo decision was followed.
-- The `.drawio` source and editable SVG paths for each generated diagram.
+- The generator (`diagram.py`) and published PNG path for each diagram.
 - Any verification or source limitations, especially if web access was unavailable.

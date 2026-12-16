@@ -76,7 +76,7 @@ Sections:
 
 5. **Write the post** (after outline is approved) following these style rules:
    - Hugo frontmatter: `title`, `date` (RFC3339, use current datetime — run `date +%Y-%m-%dT%H:%M:%S%z` to get the exact time), `tags` (array), `description`, `draft: true`
-   - Draw architecture/flow diagrams as images with the `lark-whiteboard` skill (see **Diagrams** below), not ASCII art
+   - Draw architecture/flow diagrams as images with the `svg-diagram` skill (see **Diagrams** below), not ASCII art
    - Use tables for comparisons and component listings
    - Use concrete examples with real numbers/values, not hand-wavy descriptions
    - Code blocks: specify language (`go`, `shell`, `python`, etc.)
@@ -86,26 +86,14 @@ Sections:
    - Add comments in code only where non-obvious
    - References: a bulleted list of markdown links (`- [Title](url) — note`), not a table
 
-6. **Diagrams**: generate every diagram with the `lark-whiteboard` skill. Load it first and follow its workflow (as Claude, its routing table sends these diagram types to `routes/svg.md`).
-   - **What becomes an image**: architecture, flows, hierarchies, state machines, mappings and timelines. Code, shell commands, YAML, config and pseudo-code stay as fenced code blocks.
-   - **Style** (flat Lark style):
-     - centred title (22px bold) with a grey subtitle
-     - pastel bands with a 1px border and a bold label above-left
-     - white cards with a bold title and a grey subtitle
-     - key nodes marked by a 1.5px blue border, not a fill
-     - thin grey right-angled `<polyline>` connectors with small arrowheads
-     - no gradients, heavy shadows or decorations outside the canvas
-   - **Text fit**: size boxes for Latin text ≈ 0.6em per character plus padding. The skill's whiteboard renders text in Noto Sans SC, and it may not have some symbols (e.g. ✗); write those as words instead.
-   - **Alignment**: when two connected boxes should line up, their centres must be exactly equal on that axis, so the connector is one straight line. Any connector whose ends are 1–20px out of line is a bug; fix the coordinates. Larger offsets are only for intentional fan-in/fan-out buses.
-   - **Render & check** for each diagram, using the skill's commands:
-     ```shell
-     npx -y @larksuite/whiteboard-cli@^0.2.13 -i <dir>/diagram.svg -o <dir>/diagram.png -f svg
-     npx -y @larksuite/whiteboard-cli@^0.2.13 -i <dir>/diagram.svg -f svg --check
-     ```
-     `textOverflow` must be 0. Then open every PNG and fix anything that is overlapping, cut off, off-centre or has a jog in a connector, and re-render.
+6. **Diagrams**:
+   - Draw every diagram with the `svg-diagram` skill. Read its `SKILL.md` first (`.agents/skills/svg-diagram/`, mirrored in `.claude/skills/` and `.gemini/skills/`) and follow its full workflow, including looking at every rendered PNG.
+   - **What becomes a diagram**: architecture, data flow, request paths, sequences, hierarchies, state machines and timelines. Code, shell commands, YAML, config and pseudo-code stay as fenced code blocks. Step-by-step algorithm traces stay as ASCII.
+   - **Plan it in the outline**: for each diagram, give the takeaway sentence, the layout pattern (layered architecture, request lanes or phase columns) and the image path.
    - **Facts**: draw what the system really does (e.g. components talk to kube-apiserver, not to etcd). Don't copy a simplification that is wrong.
-   - **Output**: keep sources in `./diagrams/<topic>/<name>/diagram.svg`, copy the PNG to `static/images/<topic>_<name>.png`, and embed it with `![alt](/images/<topic>_<name>.png)`.
-   - Only write diagrams into a Lark whiteboard (`+update`) if the user asks for it.
+   - **Files**: the generator is `diagrams/<post-key>/<name>/diagram.py`, where `<post-key>` is the post filename without `.md`. Render with `scripts/diagram/render.sh diagrams/<post-key>/<name> --publish` and embed with `![<takeaway as alt text>](/images/<post-key>_<name>.png)`.
+   - **Missing tools**: if `render.sh` reports a missing renderer or font, follow the skill's Setup section or tell the user. Never fall back silently to ASCII art or another diagram tool.
+   - Only write diagrams into a Lark whiteboard if the user asks for it.
 
 7. **File placement**: Determine the appropriate path under `content/posts/`. Use existing directory structure (e.g. `network/`, `db/`, `k8s/`, `java/`) or create a new subdirectory if the topic clearly warrants one.
 

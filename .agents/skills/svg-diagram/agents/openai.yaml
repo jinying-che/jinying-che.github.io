@@ -1,0 +1,4 @@
+interface:
+  display_name: "SVG Diagram"
+  short_description: "Draw house-style architecture and flow diagrams for blog posts"
+  default_prompt: "Use $svg-diagram to draw an architecture diagram for this post."

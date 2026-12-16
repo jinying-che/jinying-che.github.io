@@ -24,6 +24,18 @@ pushes to `main`. The existing VPS deployment publishes it automatically.
 See the [standalone HTML publishing workflow](docs/html-publishing.md).
 The guide includes the Nginx mapping for `https://chejinying.com/x/<slug>/`.
 
+## Diagrams
+
+Architecture and flow diagrams are Python generators under `diagrams/<key>/<name>/diagram.py`,
+built with `scripts/diagram/svgkit.py` and rendered to PNG:
+
+```bash
+scripts/diagram/render.sh diagrams/<key>/<name> --publish   # -> static/images/<key>_<name>.png
+```
+
+Agents follow the [svg-diagram skill](.agents/skills/svg-diagram/SKILL.md); it also lists the
+renderer and font setup for macOS and Debian.
+
 ## Comments
 
 Post comments are powered by [giscus](https://giscus.app/) and stored in this
