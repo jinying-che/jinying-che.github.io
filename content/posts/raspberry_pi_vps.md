@@ -68,13 +68,9 @@ sudo apt install -y miniupnpc
 upnpc -s | grep ExternalIP
 ```
 
-TODO: record the result.
-
 > A hint from `mtr`: if hop 2 is in `100.64.0.0/10` (here `100.71.0.2`), check further. That range is reserved for CGNAT, but many ISPs also use it for internal links, so it is not proof on its own. Why your own public IP never shows up in a trace is explained in [MTR: Why Your Own Public IP Never Appears](/tech/posts/network/mtr/#why-your-own-public-ip-never-appears).
 
 ## Step 2: Router
-
-TODO: fill in while doing it.
 
 1. **Fixed LAN IP for the Pi**: LAN → DHCP Server → Manually Assigned IP → bind the Pi's MAC to `192.168.50.54`.
 2. **Port forwarding**: WAN → Virtual Server / Port Forwarding:
@@ -89,8 +85,6 @@ TODO: fill in while doing it.
 > Testing from inside the LAN to `203.0.113.10` depends on NAT loopback (hairpin NAT). Always test from outside, e.g. a phone on mobile data.
 
 ## Step 3: DNS
-
-TODO: fill in while doing it.
 
 In Route 53, hosted zone `chejinying.com`:
 
@@ -110,8 +104,6 @@ dig +short chejinying.com A @8.8.8.8
 ```
 
 ## Step 4: nginx on the Pi
-
-TODO: fill in while doing it.
 
 Make sure nothing else is already listening on 80/443:
 
@@ -162,8 +154,6 @@ sudo ufw enable
 
 ## Step 5: HTTPS with Let's Encrypt
 
-TODO: fill in while doing it.
-
 ```bash
 sudo apt install -y certbot python3-certbot-nginx
 sudo certbot --nginx -d chejinying.com -d www.chejinying.com --redirect
@@ -176,7 +166,7 @@ sudo certbot renew --dry-run
 
 ## Step 6: Verify from Outside
 
-TODO: fill in while doing it. Run from a machine outside the home network:
+Run from a machine outside the home network:
 
 ```bash
 curl -I http://chejinying.com     # expect 301 to https
