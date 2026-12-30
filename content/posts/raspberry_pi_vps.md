@@ -86,53 +86,25 @@ Under **WAN → Virtual Server / Port Forwarding**, enable port forwarding and a
 
 ### 2.2 Test Port Forwarding
 
-Before nginx is running, even a correct forwarding rule can give you `Connection refused` because nothing is listening on port 80. A temporary Python server lets you test HTTP before changing DNS.
-
-**On the Pi**, serve a single test page from a fresh directory. Leave the server running.
+**Outside the LAN**, use a cellular hotspot and replace `203.0.113.10` with your public IPv4 address.
 
 ```bash
-test_dir=$(mktemp -d) &&
-echo 'Port forwarding works!' \
-  > "$test_dir/index.html" &&
-python3 -m http.server 8080 \
-  --bind 192.168.50.52 \
-  --directory "$test_dir"
-```
-
-**From another device on the LAN**, check that the Pi returns `Port forwarding works!` before testing the router.
-
-```bash
-curl -m 5 http://192.168.50.52:8080/
-```
-
-On the ASUS router, temporarily change **only the HTTP rule's internal port** to `8080`. The router now forwards public TCP port `80` to `192.168.50.52:8080`.
-
-**Test over mobile data.** A request to the public IP from home Wi-Fi depends on NAT loopback (hairpin NAT). Use a laptop on a cellular hotspot, replacing `203.0.113.10` with your public IPv4 address from Step 1.
-
-If you started the server over SSH from that laptop, keep it on the LAN and open the HTTP URL on a phone with Wi-Fi off instead.
-
-```bash
-curl -m 5 http://203.0.113.10:80/
-# Port forwarding works!
-
-# Optional TCP check
+# Check the external TCP ports
 nc -vz -w 5 203.0.113.10 80
+nc -vz -w 5 203.0.113.10 443
+nc -vz -w 5 203.0.113.10 2222
+
+# Check HTTP once nginx is running
+curl -I -m 5 http://203.0.113.10/
 ```
 
-Seeing `Port forwarding works!` over mobile data confirms that the request reached the Pi. A successful `nc` check only tells you that something accepted the TCP connection.
-
-**If only the LAN test works**, run `tcpdump` in a second terminal on the Pi and repeat the external request. Install it with `sudo apt install tcpdump` if needed.
+**On the Pi**, watch Ethernet traffic while repeating the external test.
 
 ```bash
-sudo tcpdump -nni eth0 'tcp port 8080'
+sudo tcpdump -nni eth0 'tcp port 80'
 ```
 
-`-nn` keeps IP addresses and ports numeric. `-i eth0` selects Ethernet. Watch the **internal** port because the router has already translated `80` to `8080`.
-
-- **No incoming SYN** (`Flags [S]`) during the test — check the forwarding rule, WAN IP, upstream NAT and ISP filtering.
-- **SYN arrives but the page fails to load** — check the Pi's firewall, the Python server and the return route.
-
-**After the test**, restore the HTTP rule to `80 → 192.168.50.52:80` for nginx and Certbot. Stop the temporary server and any packet capture with `Ctrl+C`.
+Use the internal port (`80`, `443` or `22` for SSH). An incoming SYN (`Flags [S]`) from your test client confirms the request reached the Pi, even if the connection is refused because no service is listening.
 
 ## Step 3: DNS
 
