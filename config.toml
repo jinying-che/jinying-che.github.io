@@ -1,7 +1,7 @@
 title = "Jinying Tech Blog"
 enableRobotsTXT = true
 canonifyURLs = true
-languageCode = "en-us"
+locale = "en-us"
 
 [outputs]
   home = ["HTML", "RSS", "JSON"]
