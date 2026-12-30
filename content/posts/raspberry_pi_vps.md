@@ -72,53 +72,37 @@ upnpc -s | grep ExternalIP
 
 ## Step 2: Router
 
-1. **Fixed LAN IP for the Pi**: LAN → DHCP Server → Manually Assigned IP → bind the Pi's MAC to `192.168.50.54`.
+1. **Fixed LAN IP for the Pi**: LAN → DHCP Server → Manually Assigned IP → bind the Pi's MAC to `192.168.50.54`. Use Ethernet if you can; Wi-Fi works but is less stable for a server.
 2. **Port forwarding**: WAN → Virtual Server / Port Forwarding:
 
 | Service | External port | Internal IP | Internal port | Protocol |
 |---|---|---|---|---|
 | HTTP | 80 | 192.168.50.54 | 80 | TCP |
 | HTTPS | 443 | 192.168.50.54 | 443 | TCP |
+| SSH (deploy) | 2222 | 192.168.50.54 | 22 | TCP |
 
-3. **Do not use the router's own ports**: make sure the ASUS web UI and AiCloud are not exposed on 80/443 from the WAN side.
+3. **Keep the router's own services off these ports**: the ASUS web UI and AiCloud must not be exposed on 80/443 from the WAN side.
 
-> Testing from inside the LAN to `203.0.113.10` depends on NAT loopback (hairpin NAT). Always test from outside, e.g. a phone on mobile data.
+> Testing from inside the LAN to `203.0.113.10` depends on NAT loopback (hairpin NAT). Test from outside, e.g. a phone on mobile data.
 
-## Step 3: DNS
+## Step 3: nginx and the Site (HTTP Only)
 
-In Route 53, hosted zone `chejinying.com`:
+### 3.1 Install nginx
 
-| Name | Type | Value | TTL |
-|---|---|---|---|
-| `chejinying.com` | A | `203.0.113.10` | 300 |
-| `www.chejinying.com` | CNAME | `chejinying.com` | 300 |
-
-- Lower the TTL **before** the switch so a rollback propagates quickly. Raise it again once stable.
-- The domain currently points to a cloud VPS. Switching the A record moves all traffic, including `/tech/`, to the Pi, so the Pi must serve the same content first.
-
-Verify:
+Nothing else may listen on 80/443:
 
 ```bash
-dig +short chejinying.com A
-dig +short chejinying.com A @8.8.8.8
-```
-
-## Step 4: nginx on the Pi
-
-Make sure nothing else is already listening on 80/443:
-
-```bash
-sudo ss -ltnp | grep -E ':(80|443)\b'
-```
-
-Install:
-
-```bash
+sudo ss -ltnp | grep -E ':(80|443)\b'    # expect no output
 sudo apt update
 sudo apt install -y nginx
+sudo rm /etc/nginx/sites-enabled/default
 ```
 
-Minimal site, `/etc/nginx/sites-available/chejinying.com`:
+Debian loads both `/etc/nginx/conf.d/*.conf` and `/etc/nginx/sites-enabled/*`. Keep the site in **one** place, `conf.d/`, or nginx fails on duplicate blocks.
+
+### 3.2 HTTP-only site
+
+`/etc/nginx/conf.d/chejinying.conf`:
 
 ```nginx
 server {
@@ -127,22 +111,47 @@ server {
     server_name chejinying.com www.chejinying.com;
 
     root /var/www/site/current;
-    index index.html;
 
-    location / {
+    # Let's Encrypt HTTP-01 challenge (Step 5)
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/site/current;
+    }
+
+    location = / {
+        return 301 /tech/;
+    }
+
+    location ^~ /tech/ {
+        alias /var/www/site/current/;
         try_files $uri $uri/ =404;
     }
 }
 ```
 
+The blog is built with `baseURL = "https://chejinying.com/tech/"`, so `/tech/` maps to the build root with `alias`. The ACME location is needed in Step 5.
+
+### 3.3 Deploy the site
+
+The GitHub Actions workflow (`.github/workflows/vps.yml`) rsyncs each build to `/var/www/site/releases/<sha>`, points `/var/www/site/current` at it and reloads nginx. Prepare the Pi for it:
+
 ```bash
-sudo ln -s /etc/nginx/sites-available/chejinying.com /etc/nginx/sites-enabled/
-sudo rm -f /etc/nginx/sites-enabled/default
-sudo nginx -t
-sudo systemctl reload nginx
+# deploy user with the workflow's public key
+sudo adduser --disabled-password --gecos "" deploy
+sudo install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+sudo tee /home/deploy/.ssh/authorized_keys < deploy_key.pub
+sudo chown deploy:deploy /home/deploy/.ssh/authorized_keys
+
+# release directory owned by the deploy user
+sudo install -d -o deploy -g deploy /var/www/site/releases
+
+# allow only the nginx reload
+echo 'deploy ALL=(root) NOPASSWD: /usr/bin/systemctl reload nginx' | sudo tee /etc/sudoers.d/deploy-nginx
+sudo chmod 440 /etc/sudoers.d/deploy-nginx
 ```
 
-Firewall on the Pi:
+Point the repository secrets at the Pi: `VPS_HOST` = `203.0.113.10`, `VPS_PORT` = `2222`, `VPS_USER` = `deploy`, `SSH_PRIVATE_KEY` = the matching private key. Then re-run the workflow.
+
+### 3.4 Firewall and local check
 
 ```bash
 sudo apt install -y ufw
@@ -150,29 +159,179 @@ sudo ufw allow OpenSSH
 sudo ufw allow 80/tcp
 sudo ufw allow 443/tcp
 sudo ufw enable
+
+sudo nginx -t && sudo systemctl reload nginx
+curl -sI --resolve chejinying.com:80:127.0.0.1 http://chejinying.com/tech/ | head -1    # HTTP/1.1 200 OK
 ```
+
+## Step 4: DNS
+
+In Route 53, hosted zone `chejinying.com`, lower the TTL of the existing records to 300 a day ahead, then set:
+
+| Name | Type | Value | TTL |
+|---|---|---|---|
+| `chejinying.com` | A | `203.0.113.10` | 300 |
+| `www.chejinying.com` | CNAME | `chejinying.com` | 300 |
+
+Verify both names, then HTTP from outside the home network:
+
+```bash
+dig +short chejinying.com A @8.8.8.8        # 203.0.113.10
+dig +short www.chejinying.com A @8.8.8.8    # chejinying.com. then 203.0.113.10
+curl -sI http://chejinying.com/tech/ | head -1    # HTTP/1.1 200 OK
+```
+
+Raise the TTL again once everything is stable.
 
 ## Step 5: HTTPS with Let's Encrypt
 
+### 5.1 Issue the certificate
+
+`certonly --webroot` gets the certificate without touching the nginx config. Let's Encrypt fetches the challenge file over port 80 from the ACME location in Step 3.2.
+
 ```bash
-sudo apt install -y certbot python3-certbot-nginx
-sudo certbot --nginx -d chejinying.com -d www.chejinying.com --redirect
-sudo certbot renew --dry-run
+sudo apt install -y certbot
+sudo certbot certonly --webroot -w /var/www/site/current \
+  --cert-name chejinying.com -d chejinying.com -d www.chejinying.com \
+  --deploy-hook "systemctl reload nginx"
+sudo certbot certificates    # Domains: chejinying.com www.chejinying.com
 ```
 
-- The HTTP-01 challenge needs port **80** reachable from the internet, which is why port 80 stays open even though the site is HTTPS-only.
-- `--redirect` adds the 80 → 443 redirect.
-- Renewal runs from a systemd timer: `systemctl list-timers | grep certbot`.
+`--deploy-hook` reloads nginx after every renewal, so it picks up the new certificate.
+
+### 5.2 Full site config
+
+Replace `/etc/nginx/conf.d/chejinying.conf`: port 80 now only serves the ACME challenge and redirects to HTTPS; port 443 serves the site, `/x/` and Grafana.
+
+```nginx
+# nginx site config for chejinying.com, served from the Raspberry Pi.
+# Install: /etc/nginx/conf.d/chejinying.conf (only there, not also in sites-enabled).
+# Needs nginx 1.22+ (Debian 12) and a Let's Encrypt certificate for chejinying.com.
+
+# This is required to proxy Grafana Live WebSocket connections.
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name chejinying.com www.chejinying.com;
+
+    location ^~ /.well-known/acme-challenge/ {
+        allow all;
+        root /var/www/site/current;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+upstream grafana {
+    server 127.0.0.1:3000;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name chejinying.com www.chejinying.com;
+
+    ssl_certificate     /etc/letsencrypt/live/chejinying.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/chejinying.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+
+    root /var/www/site/current;
+    index index.html;
+    error_page 404 /404.html;
+
+    # Redirect site root to /tech/
+    location = / {
+        return 301 /tech/;
+    }
+
+    # Ensure /tech (no slash) canonicalizes
+    location = /tech {
+        return 301 /tech/;
+    }
+
+    # Serve /tech/ from the site root. alias (not rewrite) keeps the index
+    # lookup for /tech/posts/x/ inside this block instead of "location /".
+    # Missing pages return 404, not the home page.
+    location ^~ /tech/ {
+        alias /var/www/site/current/;
+        try_files $uri $uri/ =404;
+    }
+
+    location /grafana/ {
+        rewrite ^/grafana/(.*) /$1 break;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://grafana;
+    }
+
+    # Proxy Grafana Live WebSocket connections.
+    location /grafana/api/live/ {
+        rewrite ^/grafana/(.*) /$1 break;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://grafana;
+    }
+
+    # Ensure /x (no slash) canonicalizes
+    location = /x {
+        return 301 /x/;
+    }
+
+    # Serve /x/ from the release's x/ directory
+    location ^~ /x/ {
+        autoindex off;
+        try_files $uri $uri/ =404;
+    }
+
+    # Hugo's 404 page, only reachable through error_page
+    location = /404.html {
+        internal;
+    }
+
+    # Everything else: the build root is not a second copy of /tech/
+    location / {
+        return 404;
+    }
+}
+```
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+### 5.3 Renewal
+
+```bash
+sudo certbot renew --dry-run
+systemctl list-timers | grep certbot    # certbot.timer runs twice a day
+```
 
 ## Step 6: Verify from Outside
 
-Run from a machine outside the home network:
+From a machine outside the home network:
 
 ```bash
-curl -I http://chejinying.com     # expect 301 to https
-curl -I https://chejinying.com    # expect 200
+curl -sI http://chejinying.com/tech/ | grep -iE '^HTTP|^location'           # 301 → https://chejinying.com/tech/
+curl -sI https://chejinying.com/ | grep -iE '^HTTP|^location'               # 301 → /tech/
+curl -sI https://chejinying.com/tech/ | head -1                             # HTTP/2 200
+curl -sI https://www.chejinying.com/tech/ | head -1                         # HTTP/2 200
+curl -sI https://chejinying.com/tech/no-such-page/ | head -1                # HTTP/2 404
 openssl s_client -connect chejinying.com:443 -servername chejinying.com </dev/null 2>/dev/null \
-  | openssl x509 -noout -issuer -dates
+  | openssl x509 -noout -issuer -enddate -ext subjectAltName
 ```
 
 If it fails, check layer by layer:
@@ -182,17 +341,30 @@ If it fails, check layer by layer:
 | DNS returns the old IP | TTL not expired, check `dig @8.8.8.8` |
 | Connection timeout | Port forward missing, ufw blocking, ISP blocks inbound 80/443, or CGNAT |
 | Connection refused | Forward points to the wrong LAN IP, or nginx not listening |
-| Certificate error | certbot not run, or wrong `server_name` |
+| certbot challenge fails | DNS not on the Pi yet, port 80 not reachable, or ACME location missing |
+| Certificate error on `www` | `www` missing from `-d`, or no `www` DNS record |
 
 ## Step 7: Security
 
 Exposing a home server opens your home network to the internet. Minimum hardening:
 
-- SSH: key-only login, `PasswordAuthentication no`, do not forward port 22 (or use a non-default port / VPN)
+- SSH: key-only login (`PasswordAuthentication no`, `PermitRootLogin no`), reachable from outside only on the forwarded port 2222 for the deploy
 - `fail2ban` for SSH and nginx
 - `unattended-upgrades` for security updates
-- Only forward 80/443; everything else stays closed
+- Forward only 80, 443 and the deploy SSH port; everything else stays closed
+- Bind internal services such as Grafana to `127.0.0.1` (`http_addr = 127.0.0.1` in `grafana.ini`), so they are reachable only through nginx
 - Consider putting the Pi on a separate VLAN or guest network
+
+## Step 8: Retire the Old Server
+
+Once the Pi has served traffic for a few days and the old DNS TTL has long expired:
+
+```bash
+# on the old server
+sudo systemctl disable --now nginx certbot.timer
+```
+
+Then shut it down, and remove it from anything that still points at it.
 
 ## References
 
