@@ -31,7 +31,7 @@ def build() -> Diagram:
            ["router WAN IP = public IP (not CGNAT 100.64.0.0/10)",
             "ISP allows inbound 80/443  ·  Pi keeps a fixed LAN IP"])
     rt = d.box(600, 280, 280, 64, "ASUS router", "WAN 203.0.113.10 · NAT")
-    pi = d.box(1000, 280, 300, 64, "nginx on Raspberry Pi", "192.168.50.54 · :80 / :443", accent=True)
+    pi = d.box(1000, 280, 300, 64, "nginx on Raspberry Pi", "eth0 · 192.168.50.52 · :80 / :443", accent=True)
 
     y = web.y + web.h / 2
     d.arrow([(web.x2, y), (rt.x - 8, y)])

@@ -25,7 +25,7 @@
 <text x="740" y="327" text-anchor="middle" font-size="12" fill="#8F959E">WAN 203.0.113.10 · NAT</text>
 <rect x="1000" y="280" width="300" height="64" rx="6" fill="#FFFFFF" stroke="#3370FF" stroke-width="1.5"/>
 <text x="1150" y="308" text-anchor="middle" font-size="16" font-weight="bold" fill="#1F2329">nginx on Raspberry Pi</text>
-<text x="1150" y="327" text-anchor="middle" font-size="12" fill="#8F959E">192.168.50.54 · :80 / :443</text>
+<text x="1150" y="327" text-anchor="middle" font-size="12" fill="#8F959E">eth0 · 192.168.50.52 · :80 / :443</text>
 <polyline points="390,312 592,312" fill="none" stroke="#646A73" stroke-width="1.5" marker-end="url(#arr)"/>
 <text x="445" y="302" text-anchor="middle" font-size="12" fill="#8F959E">2 · :80 / :443</text>
 <polyline points="880,312 992,312" fill="none" stroke="#646A73" stroke-width="1.5" marker-end="url(#arr)"/>
