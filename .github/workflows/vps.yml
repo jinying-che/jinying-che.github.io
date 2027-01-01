@@ -3,6 +3,7 @@ name: Deploy Hugo to VPS
 on:
   push:
     branches: [ "main" ]
+  workflow_dispatch:
 
 # Finish an active release before another run switches the live symlink.
 concurrency:
